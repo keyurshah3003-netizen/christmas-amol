@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, Amol &amp; Family</title>
+<meta name="claude:search" content="A Christmas greeting card web page with wishes for Amol and his family. Tap the gift to open it: snow falls, a Jingle Bells tune plays with sleigh bells, and a warm message appears. Looks like a festive e-card in deep green and gold.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lora:ital@0;1&display=swap">
+<style>
+:root{--bg:#0f3d2e;--bg2:#082519;--gold:#f2c14e;--red:#d6453d;--cream:#fff6e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f3d2e;--bg2:#082519}}
+:root[data-theme="dark"]{--bg:#0f3d2e;--bg2:#082519}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,var(--bg),var(--bg2));color:var(--cream);font-family:Lora,Georgia,serif;text-align:center;overflow-x:hidden}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.screen{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 22px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(2.6rem,11vw,4.6rem);line-height:1.05;margin:.2em 0;color:var(--gold)}
+.sub{font-size:1.1rem;opacity:.9;max-width:30ch}
+#gate button{margin-top:28px;font:inherit;font-size:1.1rem;color:#2b1200;background:var(--gold);border:0;border-radius:999px;padding:16px 34px;cursor:pointer;box-shadow:0 0 0 6px rgba(242,193,78,.25)}
+#gate button:focus-visible,#mute:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.gift{font-size:5rem;line-height:1}
+#card{display:none}
+.wish{max-width:34ch;font-size:1.15rem;line-height:1.7;margin:18px auto}
+.sign{font-style:italic;color:var(--gold);margin-top:10px}
+.bells{font-size:3rem;display:inline-block;transform-origin:50% 0;animation:ring 1s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+#mute{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:5;display:none;background:rgba(0,0,0,.35);color:var(--cream);border:1px solid rgba(255,246,229,.4);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.bells{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<button id="mute" aria-label="Mute music">🔔 Music on</button>
+
+<main id="gate" class="screen">
+  <div class="gift" aria-hidden="true">🎁</div>
+  <h1>A Christmas gift for Amol &amp; Family</h1>
+  <p class="sub">Turn your sound on, then tap to open.</p>
+  <button id="open">Open your gift</button>
+</main>
+
+<main id="card" class="screen">
+  <div class="bells" aria-hidden="true">🔔</div>
+  <h1>Merry Christmas, Amol &amp; Family!</h1>
+  <p class="wish">May your home be filled with warmth, laughter and the people you love most.</p>
+  <p class="wish">Wishing you peace, good health and joy that lasts well beyond the festive season, and a wonderful, bright new year ahead.</p>
+  <p class="sign">With love and best wishes 🎄</p>
+</main>
+
+<script>
+(function(){
+  // Snow
+  var c=document.getElementById('snow'),x=c.getContext('2d'),f=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  for(var i=0;i<(calm?30:90);i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.9+.3,d:Math.random()*6});
+  (function draw(){
+    x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';
+    f.forEach(function(p){p.y+=calm?0:p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}
+      x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    requestAnimationFrame(draw);
+  })();
+
+  // Jingle Bells, synthesized with Web Audio
+  var N={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+  var m=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+         ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2],
+         ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+         ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['G',1],['G',1],['F',1],['D',1],['C',4]];
+  var ac,master,on=false,timer,beat=60/150;
+  function bell(f0,t,d){
+    [1,2.76,5.4].forEach(function(mul,i){
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=f0*mul;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22/(i+1),t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,.5)+.5);
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+d+1.1);
+    });
+  }
+  function shake(t){
+    var len=ac.sampleRate*.12,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    var s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();
+    s.buffer=b;h.type='highpass';h.frequency.value=6000;g.gain.value=.12;
+    s.connect(h);h.connect(g);g.connect(master);s.start(t);
+  }
+  function play(){
+    var t=ac.currentTime+.1,total=0;
+    m.forEach(function(n){
+      var st=t+total*beat;bell(N[n[0]],st,n[1]*beat);shake(st);total+=n[1];
+    });
+    total+=2;
+    timer=setTimeout(function(){if(on)play()},total*beat*1000-200);
+  }
+  function start(){
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination)}
+    if(ac.state==='suspended')ac.resume();
+    on=true;play();
+  }
+  function stop(){on=false;clearTimeout(timer);if(ac)ac.suspend()}
+
+  var mute=document.getElementById('mute');
+  document.getElementById('open').addEventListener('click',function(){
+    try{start()}catch(e){}
+    document.getElementById('gate').style.display='none';
+    document.getElementById('card').style.display='flex';
+    mute.style.display='block';
+  });
+  mute.addEventListener('click',function(){
+    if(on){stop();mute.textContent='🔕 Music off';mute.setAttribute('aria-label','Play music')}
+    else{start();mute.textContent='🔔 Music on';mute.setAttribute('aria-label','Mute music')}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&on){stop();on=true}else if(!document.hidden&&on){start()}});
+})();
+</script>
+</body>
+</html>
